@@ -1,0 +1,113 @@
+{% extends 'dashboard/_base_dashboard.html' %}
+
+{% block title %}Manage Products – ShopEase Admin{% endblock %}
+
+{% block dashboard_content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div>
+        <h2 class="fw-bold mb-1">Products</h2>
+        <p class="text-muted mb-0">Add, edit, feature, or remove store products</p>
+    </div>
+    <a href="{% url 'dashboard:product_create' %}" class="btn btn-primary">
+        <i class="fa-solid fa-plus me-2"></i>Add New Product
+    </a>
+</div>
+
+<div class="se-card p-3 bg-white mb-4">
+    <form method="get" class="row g-2 align-items-center">
+        <div class="col-md-4">
+            <input type="text" name="q" value="{{ query }}" class="form-control form-control-sm" placeholder="Search name, SKU, category...">
+        </div>
+        <div class="col-md-3">
+            <select name="category" class="form-select form-select-sm">
+                <option value="">All Categories</option>
+                {% for cat in categories %}
+                <option value="{{ cat.id }}" {% if category_id == cat.id|stringformat:"s" %}selected{% endif %}>{{ cat.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-3">
+            <select name="stock" class="form-select form-select-sm">
+                <option value="">All Stock Levels</option>
+                <option value="low" {% if stock_filter == 'low' %}selected{% endif %}>Low Stock (1–5)</option>
+                <option value="out" {% if stock_filter == 'out' %}selected{% endif %}>Out of Stock (0)</option>
+            </select>
+        </div>
+        <div class="col-md-2 d-flex gap-2">
+            <button type="submit" class="btn btn-primary btn-sm flex-grow-1">Filter</button>
+            <a href="{% url 'dashboard:products' %}" class="btn btn-outline-secondary btn-sm">Reset</a>
+        </div>
+    </form>
+</div>
+
+<div class="se-card p-3 bg-white">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0 small">
+            <thead class="table-light">
+                <tr>
+                    <th>Product</th>
+                    <th>Category</th>
+                    <th>Price</th>
+                    <th>Stock</th>
+                    <th>Status</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for prod in products %}
+                <tr>
+                    <td>
+                        <div class="d-flex align-items-center gap-2">
+                            {% if prod.image %}
+                            <img src="{{ prod.image.url }}" alt="{{ prod.name }}" class="rounded-2 object-fit-cover" width="44" height="44">
+                            {% endif %}
+                            <div>
+                                <div class="fw-bold">{{ prod.name }}</div>
+                                <div class="text-muted">SKU: {{ prod.sku }}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td>{{ prod.category.name }}</td>
+                    <td>
+                        <span class="fw-bold">{{ CURRENCY_SYMBOL }}{{ prod.effective_price }}</span>
+                        {% if prod.has_discount %}
+                        <span class="text-muted text-decoration-line-through ms-1">{{ CURRENCY_SYMBOL }}{{ prod.price }}</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <span class="badge {% if prod.stock == 0 %}bg-danger{% elif prod.stock <= 5 %}bg-warning text-dark{% else %}bg-success-subtle text-success{% endif %}">
+                            {{ prod.stock }}
+                        </span>
+                    </td>
+                    <td>
+                        {% if prod.is_active %}
+                        <span class="badge bg-primary-subtle text-primary-se">Active</span>
+                        {% else %}
+                        <span class="badge bg-secondary">Hidden</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-end">
+                        <div class="d-inline-flex gap-1">
+                            <a href="{{ prod.get_absolute_url }}" class="btn btn-sm btn-outline-secondary" title="View in Store">
+                                <i class="fa-solid fa-eye"></i>
+                            </a>
+                            <a href="{% url 'dashboard:product_edit' prod.pk %}" class="btn btn-sm btn-outline-primary" title="Edit">
+                                <i class="fa-solid fa-pen"></i>
+                            </a>
+                            <form action="{% url 'dashboard:product_delete' prod.pk %}" method="post" onsubmit="return confirm('Delete product {{ prod.name }}?');">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="6" class="text-center text-muted py-4">No products found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

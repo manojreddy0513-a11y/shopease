@@ -1,0 +1,5 @@
+Django==6.1.4
+pillow==13.0.0
+python-dotenv==1.2.4
+# Production PostgreSQL driver (install in production environments):
+# psycopg[binary]>=3.2

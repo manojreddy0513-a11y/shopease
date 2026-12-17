@@ -1,0 +1,74 @@
+{% extends 'dashboard/_base_dashboard.html' %}
+
+{% block title %}Manage Customers – ShopEase Admin{% endblock %}
+
+{% block dashboard_content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div>
+        <h2 class="fw-bold mb-1">Customers</h2>
+        <p class="text-muted mb-0">View registered shoppers, purchase totals, and account status</p>
+    </div>
+</div>
+
+<div class="se-card p-3 bg-white mb-4">
+    <form method="get" class="row g-2 align-items-center">
+        <div class="col-md-8">
+            <input type="text" name="q" value="{{ query }}" class="form-control form-control-sm" placeholder="Search by username, name, or email...">
+        </div>
+        <div class="col-md-4 d-flex gap-2">
+            <button type="submit" class="btn btn-primary btn-sm flex-grow-1">Search</button>
+            <a href="{% url 'dashboard:customers' %}" class="btn btn-outline-secondary btn-sm">Reset</a>
+        </div>
+    </form>
+</div>
+
+<div class="se-card p-3 bg-white">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0 small">
+            <thead class="table-light">
+                <tr>
+                    <th>Customer</th>
+                    <th>Email</th>
+                    <th>Orders</th>
+                    <th>Total Spent</th>
+                    <th>Status</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for cust in customers %}
+                <tr>
+                    <td>
+                        <div class="fw-bold">{{ cust.get_full_name|default:cust.username }}</div>
+                        <div class="text-muted">@{{ cust.username }}</div>
+                    </td>
+                    <td>{{ cust.email }}</td>
+                    <td>{{ cust.order_count }}</td>
+                    <td class="fw-semibold">{{ CURRENCY_SYMBOL }}{{ cust.total_spent|default:"0.00"|floatformat:2 }}</td>
+                    <td>
+                        {% if cust.is_active %}
+                        <span class="badge bg-success-subtle text-success">Active</span>
+                        {% else %}
+                        <span class="badge bg-danger">Inactive</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-end">
+                        <div class="d-inline-flex gap-1">
+                            <a href="{% url 'dashboard:customer_detail' cust.pk %}" class="btn btn-sm btn-outline-primary">View</a>
+                            <form action="{% url 'dashboard:customer_toggle_active' cust.pk %}" method="post">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-sm {% if cust.is_active %}btn-outline-warning{% else %}btn-outline-success{% endif %}">
+                                    {% if cust.is_active %}Deactivate{% else %}Activate{% endif %}
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="6" class="text-center text-muted py-4">No customers found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

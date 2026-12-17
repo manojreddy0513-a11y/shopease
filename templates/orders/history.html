@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+
+{% block title %}My Orders – ShopEase{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+        <div>
+            <h2 class="fw-bold mb-1">My Orders</h2>
+            <p class="text-muted mb-0">Track shipments, view receipts, or cancel eligible orders</p>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <a href="{% url 'orders:history' %}" class="btn btn-sm {% if not status_filter %}btn-primary{% else %}btn-outline-primary{% endif %}">All</a>
+            {% for code, label in status_choices %}
+            <a href="?status={{ code }}" class="btn btn-sm {% if status_filter == code %}btn-primary{% else %}btn-outline-primary{% endif %}">{{ label }}</a>
+            {% endfor %}
+        </div>
+    </div>
+
+    {% for order in orders %}
+    <div class="se-card p-4 bg-white mb-3">
+        <div class="row align-items-center g-3">
+            <div class="col-md-3">
+                <div class="small text-muted">Order Number</div>
+                <div class="fw-bold">{{ order.order_number }}</div>
+                <div class="small text-muted">{{ order.created_at|date:"M d, Y H:i" }}</div>
+            </div>
+            <div class="col-md-3">
+                <div class="small text-muted">Items &amp; Payment</div>
+                <div class="fw-medium">{{ order.items.count }} item{{ order.items.count|pluralize }} &middot; {{ order.get_payment_method_display }}</div>
+                <span class="badge bg-light text-dark border">{{ order.get_payment_status_display }}</span>
+            </div>
+            <div class="col-md-2">
+                <div class="small text-muted">Total</div>
+                <div class="fw-bold fs-5 text-primary-se">{{ CURRENCY_SYMBOL }}{{ order.total_amount }}</div>
+            </div>
+            <div class="col-md-2">
+                <span class="badge bg-{{ order.status_badge_class }} px-3 py-2">{{ order.get_status_display }}</span>
+            </div>
+            <div class="col-md-2 text-md-end">
+                <a href="{% url 'orders:detail' order.order_number %}" class="btn btn-outline-primary btn-sm">
+                    View Details
+                </a>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="se-card p-5 text-center bg-white">
+        <i class="fa-solid fa-box-open display-4 text-muted mb-3"></i>
+        <h4 class="fw-bold">No orders found</h4>
+        <p class="text-muted">Once you place an order, it will appear here for easy tracking.</p>
+        <a href="{% url 'products:catalog' %}" class="btn btn-primary">Browse Store</a>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

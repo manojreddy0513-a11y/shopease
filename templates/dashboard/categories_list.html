@@ -1,0 +1,69 @@
+{% extends 'dashboard/_base_dashboard.html' %}
+
+{% block title %}Manage Categories – ShopEase Admin{% endblock %}
+
+{% block dashboard_content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div>
+        <h2 class="fw-bold mb-1">Categories</h2>
+        <p class="text-muted mb-0">Organize your product catalog departments</p>
+    </div>
+    <a href="{% url 'dashboard:category_create' %}" class="btn btn-primary">
+        <i class="fa-solid fa-plus me-2"></i>Add Category
+    </a>
+</div>
+
+<div class="se-card p-3 bg-white">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0 small">
+            <thead class="table-light">
+                <tr>
+                    <th>Category</th>
+                    <th>Slug</th>
+                    <th>Products</th>
+                    <th>Status</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for cat in categories %}
+                <tr>
+                    <td>
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="se-category-icon m-0" style="width:36px;height:36px;font-size:0.95rem;">
+                                <i class="{{ cat.icon }}"></i>
+                            </span>
+                            <span class="fw-bold">{{ cat.name }}</span>
+                        </div>
+                    </td>
+                    <td><code>{{ cat.slug }}</code></td>
+                    <td>{{ cat.product_count }}</td>
+                    <td>
+                        {% if cat.is_active %}
+                        <span class="badge bg-success-subtle text-success">Active</span>
+                        {% else %}
+                        <span class="badge bg-secondary">Inactive</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-end">
+                        <div class="d-inline-flex gap-1">
+                            <a href="{% url 'dashboard:category_edit' cat.pk %}" class="btn btn-sm btn-outline-primary" title="Edit">
+                                <i class="fa-solid fa-pen"></i>
+                            </a>
+                            <form action="{% url 'dashboard:category_delete' cat.pk %}" method="post" onsubmit="return confirm('Delete category {{ cat.name }}?');">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="5" class="text-center text-muted py-4">No categories created yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,51 @@
+{% extends 'dashboard/_base_dashboard.html' %}
+
+{% block title %}Inventory Management – ShopEase Admin{% endblock %}
+
+{% block dashboard_content %}
+<div class="mb-4">
+    <h2 class="fw-bold mb-1">Inventory Management</h2>
+    <p class="text-muted mb-0">Products ordered by lowest stock first for quick replenishment</p>
+</div>
+
+<div class="se-card p-3 bg-white">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0 small">
+            <thead class="table-light">
+                <tr>
+                    <th>SKU</th>
+                    <th>Product</th>
+                    <th>Category</th>
+                    <th>Status</th>
+                    <th style="width: 220px;">Update Stock</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for prod in products %}
+                <tr>
+                    <td><code>{{ prod.sku }}</code></td>
+                    <td class="fw-semibold">{{ prod.name }}</td>
+                    <td>{{ prod.category.name }}</td>
+                    <td>
+                        {% if prod.stock == 0 %}
+                        <span class="badge bg-danger">Out of Stock</span>
+                        {% elif prod.stock <= 5 %}
+                        <span class="badge bg-warning text-dark">Low Stock</span>
+                        {% else %}
+                        <span class="badge bg-success-subtle text-success">In Stock</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <form action="{% url 'dashboard:inventory_update' prod.pk %}" method="post" class="d-flex gap-2">
+                            {% csrf_token %}
+                            <input type="number" name="stock" value="{{ prod.stock }}" min="0" class="form-control form-control-sm" style="width:90px;">
+                            <button type="submit" class="btn btn-primary btn-sm">Save</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

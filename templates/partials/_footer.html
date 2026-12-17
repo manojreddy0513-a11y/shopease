@@ -1,0 +1,61 @@
+<footer class="se-footer pt-5 pb-4">
+    <div class="container">
+        <div class="row g-4 pb-4 border-bottom border-secondary border-opacity-25">
+            <div class="col-lg-4 col-md-6">
+                <a class="d-inline-flex align-items-center gap-2 fw-bold fs-4 text-white text-decoration-none mb-3" href="{% url 'products:home' %}">
+                    <span class="se-brand-icon">
+                        <i class="fa-solid fa-bag-shopping"></i>
+                    </span>
+                    <span>Shop<span class="text-info">Ease</span></span>
+                </a>
+                <p class="small text-secondary mb-3">
+                    Your modern destination for quality electronics, lifestyle essentials, fashion, and curated daily deals with fast, reliable delivery.
+                </p>
+                <div class="d-flex gap-3 fs-5">
+                    <a href="{% url 'products:catalog' %}" aria-label="Browse ShopEase"><i class="fa-solid fa-store"></i></a>
+                    <a href="{% url 'products:catalog' %}?deals=1" aria-label="Special Offers"><i class="fa-solid fa-bolt"></i></a>
+                    <a href="{% url 'cart:detail' %}" aria-label="Shopping Cart"><i class="fa-solid fa-cart-shopping"></i></a>
+                    <a href="{% url 'orders:history' %}" aria-label="Order Tracking"><i class="fa-solid fa-truck-fast"></i></a>
+                </div>
+            </div>
+
+            <div class="col-lg-2 col-md-6 col-6">
+                <h6 class="text-white fw-bold mb-3">Quick Links</h6>
+                <ul class="list-unstyled small d-flex flex-column gap-2">
+                    <li><a href="{% url 'products:home' %}">Home</a></li>
+                    <li><a href="{% url 'products:catalog' %}">All Products</a></li>
+                    <li><a href="{% url 'products:catalog' %}?deals=1">Special Offers</a></li>
+                    <li><a href="{% url 'products:catalog' %}?sort=popular">Best Sellers</a></li>
+                </ul>
+            </div>
+
+            <div class="col-lg-3 col-md-6 col-6">
+                <h6 class="text-white fw-bold mb-3">Customer Care</h6>
+                <ul class="list-unstyled small d-flex flex-column gap-2">
+                    <li><a href="{% url 'accounts:profile' %}">My Account</a></li>
+                    <li><a href="{% url 'orders:history' %}">Track Order</a></li>
+                    <li><a href="{% url 'products:wishlist' %}">Wishlist</a></li>
+                    <li><a href="{% url 'cart:detail' %}">Shopping Cart</a></li>
+                </ul>
+            </div>
+
+            <div class="col-lg-3 col-md-6">
+                <h6 class="text-white fw-bold mb-3">Contact Us</h6>
+                <ul class="list-unstyled small d-flex flex-column gap-2 text-secondary">
+                    <li><i class="fa-solid fa-location-dot text-info me-2"></i>240 Commerce Ave, Suite 400, New York, NY</li>
+                    <li><i class="fa-solid fa-phone text-info me-2"></i>+1 (800) 555-0199</li>
+                    <li><i class="fa-solid fa-envelope text-info me-2"></i>support@shopease.com</li>
+                    <li><i class="fa-solid fa-clock text-info me-2"></i>Mon – Sat: 9:00 AM – 8:00 PM</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-center pt-3 small text-secondary gap-2">
+            <span>&copy; {% now "Y" %} ShopEase E-Commerce. All rights reserved.</span>
+            <div class="d-flex gap-3">
+                <span><i class="fa-solid fa-shield-halved text-info me-1"></i>Secure Checkout</span>
+                <span><i class="fa-solid fa-truck-fast text-info me-1"></i>Free Shipping Over {{ CURRENCY_SYMBOL }}{{ FREE_SHIPPING_THRESHOLD }}</span>
+            </div>
+        </div>
+    </div>
+</footer>

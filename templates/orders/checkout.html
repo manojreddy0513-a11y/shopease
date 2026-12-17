@@ -1,0 +1,171 @@
+{% extends 'base.html' %}
+
+{% block title %}Checkout – ShopEase{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <h2 class="fw-bold mb-4"><i class="fa-solid fa-bag-shopping text-primary-se me-2"></i>Secure Checkout</h2>
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            {% if saved_addresses %}
+            <div class="se-card p-4 bg-white mb-4">
+                <h6 class="fw-bold mb-3">Quick-Fill Saved Address</h6>
+                <div class="row g-2">
+                    {% for addr in saved_addresses %}
+                    <div class="col-md-6">
+                        <button
+                            type="button"
+                            class="btn btn-outline-primary w-100 text-start p-3 js-fill-address"
+                            data-full-name="{{ addr.full_name }}"
+                            data-phone="{{ addr.phone }}"
+                            data-street="{{ addr.street_address }}"
+                            data-city="{{ addr.city }}"
+                            data-state="{{ addr.state }}"
+                            data-postal="{{ addr.postal_code }}"
+                            data-country="{{ addr.country }}"
+                        >
+                            <div class="fw-bold small">{{ addr.label }} {% if addr.is_default %}<span class="badge bg-primary ms-1">Default</span>{% endif %}</div>
+                            <div class="small text-muted text-truncate">{{ addr.street_address }}, {{ addr.city }}</div>
+                        </button>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            <div class="se-card p-4 bg-white">
+                <h5 class="fw-bold mb-3">Shipping &amp; Payment Details</h5>
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    <div class="row g-3">
+                        <div class="col-sm-6">
+                            <label class="form-label fw-medium">Full Name</label>
+                            {{ form.full_name }}
+                            {% if form.full_name.errors %}<div class="text-danger small mt-1">{{ form.full_name.errors.0 }}</div>{% endif %}
+                        </div>
+                        <div class="col-sm-6">
+                            <label class="form-label fw-medium">Email</label>
+                            {{ form.email }}
+                            {% if form.email.errors %}<div class="text-danger small mt-1">{{ form.email.errors.0 }}</div>{% endif %}
+                        </div>
+                        <div class="col-sm-6">
+                            <label class="form-label fw-medium">Phone Number</label>
+                            {{ form.phone }}
+                            {% if form.phone.errors %}<div class="text-danger small mt-1">{{ form.phone.errors.0 }}</div>{% endif %}
+                        </div>
+                        <div class="col-sm-6">
+                            <label class="form-label fw-medium">Country</label>
+                            {{ form.country }}
+                            {% if form.country.errors %}<div class="text-danger small mt-1">{{ form.country.errors.0 }}</div>{% endif %}
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-medium">Street Address</label>
+                            {{ form.street_address }}
+                            {% if form.street_address.errors %}<div class="text-danger small mt-1">{{ form.street_address.errors.0 }}</div>{% endif %}
+                        </div>
+                        <div class="col-sm-4">
+                            <label class="form-label fw-medium">City</label>
+                            {{ form.city }}
+                            {% if form.city.errors %}<div class="text-danger small mt-1">{{ form.city.errors.0 }}</div>{% endif %}
+                        </div>
+                        <div class="col-sm-4">
+                            <label class="form-label fw-medium">State</label>
+                            {{ form.state }}
+                            {% if form.state.errors %}<div class="text-danger small mt-1">{{ form.state.errors.0 }}</div>{% endif %}
+                        </div>
+                        <div class="col-sm-4">
+                            <label class="form-label fw-medium">Postal Code</label>
+                            {{ form.postal_code }}
+                            {% if form.postal_code.errors %}<div class="text-danger small mt-1">{{ form.postal_code.errors.0 }}</div>{% endif %}
+                        </div>
+
+                        <div class="col-12">
+                            <div class="form-check">
+                                {{ form.save_address }}
+                                <label class="form-check-label small" for="{{ form.save_address.id_for_label }}">
+                                    Save this shipping address to my profile
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label fw-medium">Order Notes (Optional)</label>
+                            {{ form.notes }}
+                        </div>
+
+                        <div class="col-12 mt-4">
+                            <h6 class="fw-bold mb-2">Select Payment Method</h6>
+                            <div class="row g-3">
+                                {% for radio in form.payment_method %}
+                                <div class="col-sm-6">
+                                    <label class="border rounded-3 p-3 d-flex align-items-center gap-2 w-100 cursor-pointer bg-soft-blue">
+                                        {{ radio.tag }}
+                                        <span class="fw-semibold small">{{ radio.choice_label }}</span>
+                                    </label>
+                                </div>
+                                {% endfor %}
+                            </div>
+                            {% if form.payment_method.errors %}<div class="text-danger small mt-1">{{ form.payment_method.errors.0 }}</div>{% endif %}
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-lg w-100 mt-4">
+                        <i class="fa-solid fa-circle-check me-2"></i>Place Order ({{ CURRENCY_SYMBOL }}{{ cart.total_price }})
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="se-card p-4 bg-white sticky-top" style="top: 84px;">
+                <h5 class="fw-bold mb-3">Order Summary</h5>
+                {% for item in cart_items %}
+                <div class="d-flex justify-content-between align-items-center mb-2 small">
+                    <div>
+                        <span class="fw-semibold">{{ item.product.name }}</span>
+                        <span class="text-muted"> &times; {{ item.quantity }}</span>
+                    </div>
+                    <span class="fw-semibold">{{ CURRENCY_SYMBOL }}{{ item.line_total }}</span>
+                </div>
+                {% endfor %}
+                <hr>
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted">Subtotal</span>
+                    <span>{{ CURRENCY_SYMBOL }}{{ cart.subtotal }}</span>
+                </div>
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted">Shipping</span>
+                    <span>{% if cart.shipping_charge == 0 %}<strong class="text-success">FREE</strong>{% else %}{{ CURRENCY_SYMBOL }}{{ cart.shipping_charge }}{% endif %}</span>
+                </div>
+                <hr>
+                <div class="d-flex justify-content-between fs-5 fw-bold">
+                    <span>Total Payable</span>
+                    <span class="text-primary-se">{{ CURRENCY_SYMBOL }}{{ cart.total_price }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.querySelectorAll('.js-fill-address').forEach((btn) => {
+    btn.addEventListener('click', () => {
+        const setVal = (name, val) => {
+            const el = document.querySelector(`[name="${name}"]`);
+            if (el) el.value = val || '';
+        };
+        setVal('full_name', btn.dataset.fullName);
+        setVal('phone', btn.dataset.phone);
+        setVal('street_address', btn.dataset.street);
+        setVal('city', btn.dataset.city);
+        setVal('state', btn.dataset.state);
+        setVal('postal_code', btn.dataset.postal);
+        setVal('country', btn.dataset.country);
+        showShopEaseToast('Shipping address filled!', 'info');
+    });
+});
+</script>
+{% endblock %}

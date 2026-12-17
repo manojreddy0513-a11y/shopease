@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}My Wishlist – ShopEase{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">My Wishlist</h2>
+            <p class="text-muted mb-0">Products you saved for later</p>
+        </div>
+        <a href="{% url 'products:catalog' %}" class="btn btn-outline-primary">Continue Shopping</a>
+    </div>
+
+    <div class="row g-4">
+        {% for item in wishlist_items %}
+        <div class="col-sm-6 col-lg-3">
+            <div class="se-card h-100 d-flex flex-column bg-white">
+                <a href="{{ item.product.get_absolute_url }}" class="se-product-img-wrap d-block">
+                    <img
+                        src="{{ item.product.image_url }}"
+                        alt="{{ item.product.name }}"
+                        onerror="this.onerror=null;this.src='{% static 'images/placeholder-product.svg' %}';"
+                    >
+                </a>
+                <div class="p-3 d-flex flex-column flex-grow-1">
+                    <span class="small text-primary-se fw-semibold">{{ item.product.category.name }}</span>
+                    <h6 class="fw-bold mt-1 mb-2">
+                        <a href="{{ item.product.get_absolute_url }}" class="text-dark text-decoration-none">{{ item.product.name }}</a>
+                    </h6>
+                    <div class="fw-bold fs-5 mb-3">{{ CURRENCY_SYMBOL }}{{ item.product.effective_price }}</div>
+                    <div class="mt-auto d-flex gap-2">
+                        {% if item.product.in_stock %}
+                        <form action="{% url 'cart:add' item.product.id %}" method="post" class="flex-grow-1">
+                            {% csrf_token %}
+                            <input type="hidden" name="quantity" value="1">
+                            <button type="submit" class="btn btn-primary btn-sm w-100">
+                                <i class="fa-solid fa-cart-plus me-1"></i>Move to Cart
+                            </button>
+                        </form>
+                        {% else %}
+                        <button class="btn btn-outline-secondary btn-sm flex-grow-1" disabled>Out of Stock</button>
+                        {% endif %}
+                        <form action="{% url 'products:wishlist_toggle' item.product.id %}" method="post">
+                            {% csrf_token %}
+                            <input type="hidden" name="next" value="{% url 'products:wishlist' %}">
+                            <button type="submit" class="btn btn-outline-danger btn-sm" title="Remove">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12">
+            <div class="se-card p-5 text-center bg-white">
+                <i class="fa-regular fa-heart display-4 text-muted mb-3"></i>
+                <h4 class="fw-bold">Your wishlist is empty</h4>
+                <p class="text-muted">Tap the heart icon on any product to save it here.</p>
+                <a href="{% url 'products:catalog' %}" class="btn btn-primary">Explore Products</a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

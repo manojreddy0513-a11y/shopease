@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container-fluid py-4 px-lg-4">
+    <div class="row g-4">
+        <aside class="col-lg-3 col-xl-2">
+            <div class="se-card p-3 bg-white sticky-top" style="top: 84px;">
+                <div class="d-flex align-items-center justify-content-between mb-3 px-2">
+                    <span class="fw-bold text-primary-se small text-uppercase">Admin Panel</span>
+                    <span class="badge bg-soft-blue text-primary-se">Staff</span>
+                </div>
+                <nav class="nav flex-column se-dash-nav">
+                    <a class="nav-link {% if active_tab == 'overview' %}active{% endif %}" href="{% url 'dashboard:home' %}">
+                        <i class="fa-solid fa-chart-line me-2"></i>Overview
+                    </a>
+                    <a class="nav-link {% if active_tab == 'products' %}active{% endif %}" href="{% url 'dashboard:products' %}">
+                        <i class="fa-solid fa-box-open me-2"></i>Products
+                    </a>
+                    <a class="nav-link {% if active_tab == 'inventory' %}active{% endif %}" href="{% url 'dashboard:inventory' %}">
+                        <i class="fa-solid fa-warehouse me-2"></i>Inventory
+                    </a>
+                    <a class="nav-link {% if active_tab == 'categories' %}active{% endif %}" href="{% url 'dashboard:categories' %}">
+                        <i class="fa-solid fa-tags me-2"></i>Categories
+                    </a>
+                    <a class="nav-link {% if active_tab == 'orders' %}active{% endif %}" href="{% url 'dashboard:orders' %}">
+                        <i class="fa-solid fa-receipt me-2"></i>Orders
+                    </a>
+                    <a class="nav-link {% if active_tab == 'customers' %}active{% endif %}" href="{% url 'dashboard:customers' %}">
+                        <i class="fa-solid fa-users me-2"></i>Customers
+                    </a>
+                    <hr class="my-2">
+                    <a class="nav-link" href="{% url 'products:home' %}">
+                        <i class="fa-solid fa-store me-2"></i>View Storefront
+                    </a>
+                </nav>
+            </div>
+        </aside>
+
+        <section class="col-lg-9 col-xl-10">
+            {% block dashboard_content %}{% endblock %}
+        </section>
+    </div>
+</div>
+{% endblock %}

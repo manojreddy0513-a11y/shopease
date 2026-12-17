@@ -1,0 +1,121 @@
+<nav class="navbar navbar-expand-lg sticky-top se-navbar py-2">
+    <div class="container">
+        <a class="navbar-brand d-flex align-items-center gap-2 fw-bold fs-4 text-dark" href="{% url 'products:home' %}">
+            <span class="se-brand-icon">
+                <i class="fa-solid fa-bag-shopping"></i>
+            </span>
+            <span>Shop<span class="text-primary-se">Ease</span></span>
+        </a>
+
+        <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar" aria-controls="mainNavbar" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="mainNavbar">
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-3 gap-lg-1">
+                <li class="nav-item">
+                    <a class="nav-link fw-medium {% if request.resolver_match.url_name == 'home' and request.resolver_match.app_name == 'products' %}text-primary-se fw-semibold{% endif %}" href="{% url 'products:home' %}">Home</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link fw-medium {% if request.resolver_match.url_name == 'catalog' and not request.GET.deals %}text-primary-se fw-semibold{% endif %}" href="{% url 'products:catalog' %}">Shop All</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link fw-medium {% if request.resolver_match.url_name == 'catalog' and request.GET.deals == '1' %}text-primary-se fw-semibold{% endif %}" href="{% url 'products:catalog' %}?deals=1">Deals</a>
+                </li>
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle fw-medium" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        Categories
+                    </a>
+                    <ul class="dropdown-menu border-0 shadow-lg rounded-3 p-2">
+                        {% for cat in nav_categories %}
+                        <li>
+                            <a class="dropdown-item rounded-2 py-2 d-flex align-items-center gap-2" href="{% url 'products:catalog' %}?category={{ cat.slug }}">
+                                <i class="{{ cat.icon }} text-primary-se" style="width:18px;"></i>
+                                <span>{{ cat.name }}</span>
+                            </a>
+                        </li>
+                        {% empty %}
+                        <li><span class="dropdown-item-text text-muted small">No categories available</span></li>
+                        {% endfor %}
+                        <li><hr class="dropdown-divider"></li>
+                        <li>
+                            <a class="dropdown-item rounded-2 py-2 fw-semibold text-primary-se" href="{% url 'products:catalog' %}?deals=1">
+                                <i class="fa-solid fa-bolt me-2"></i>Special Offers
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+                {% if user.is_authenticated %}
+                <li class="nav-item d-lg-none">
+                    <a class="nav-link fw-medium" href="{% url 'orders:history' %}">My Orders</a>
+                </li>
+                {% endif %}
+            </ul>
+
+            <form class="d-flex se-search-form me-lg-3 my-2 my-lg-0 flex-grow-1" action="{% url 'products:catalog' %}" method="get">
+                <input class="form-control" type="search" name="q" value="{{ request.GET.q|default:'' }}" placeholder="Search products, SKU, category..." aria-label="Search">
+                <button class="btn btn-primary px-3" type="submit" aria-label="Search">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                </button>
+            </form>
+
+            <div class="d-flex align-items-center gap-2 mt-2 mt-lg-0">
+                <a href="{% url 'products:wishlist' %}" class="se-icon-btn" title="Wishlist" aria-label="Wishlist">
+                    <i class="fa-regular fa-heart"></i>
+                    <span id="nav-wishlist-count" class="se-badge-count {% if wishlist_count == 0 %}d-none{% endif %}">{{ wishlist_count }}</span>
+                </a>
+
+                <a href="{% url 'cart:detail' %}" class="se-icon-btn" title="Shopping Cart" aria-label="Shopping Cart">
+                    <i class="fa-solid fa-cart-shopping"></i>
+                    <span id="nav-cart-count" class="se-badge-count {% if cart_item_count == 0 %}d-none{% endif %}">{{ cart_item_count }}</span>
+                </a>
+
+                {% if user.is_authenticated %}
+                <div class="dropdown ms-1">
+                    <button class="btn btn-outline-primary dropdown-toggle d-flex align-items-center gap-2" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="fa-regular fa-user"></i>
+                        <span class="d-none d-xl-inline">{{ user.first_name|default:user.username }}</span>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end border-0 shadow-lg rounded-3 p-2">
+                        {% if user.is_staff %}
+                        <li>
+                            <a class="dropdown-item rounded-2 py-2 text-primary-se fw-semibold" href="{% url 'dashboard:home' %}">
+                                <i class="fa-solid fa-gauge-high me-2"></i>Admin Dashboard
+                            </a>
+                        </li>
+                        <li><hr class="dropdown-divider"></li>
+                        {% endif %}
+                        <li>
+                            <a class="dropdown-item rounded-2 py-2" href="{% url 'accounts:profile' %}">
+                                <i class="fa-regular fa-id-card me-2"></i>My Profile
+                            </a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item rounded-2 py-2" href="{% url 'orders:history' %}">
+                                <i class="fa-solid fa-box me-2"></i>My Orders
+                            </a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item rounded-2 py-2" href="{% url 'products:wishlist' %}">
+                                <i class="fa-regular fa-heart me-2"></i>Wishlist
+                            </a>
+                        </li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li>
+                            <form action="{% url 'accounts:logout' %}" method="post">
+                                {% csrf_token %}
+                                <button type="submit" class="dropdown-item rounded-2 py-2 text-danger">
+                                    <i class="fa-solid fa-right-from-bracket me-2"></i>Sign Out
+                                </button>
+                            </form>
+                        </li>
+                    </ul>
+                </div>
+                {% else %}
+                <a href="{% url 'accounts:login' %}" class="btn btn-outline-primary btn-sm px-3 py-2">Login</a>
+                <a href="{% url 'accounts:register' %}" class="btn btn-primary btn-sm px-3 py-2">Register</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</nav>

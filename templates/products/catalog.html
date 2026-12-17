@@ -1,0 +1,131 @@
+{% extends 'base.html' %}
+
+{% block title %}Shop Catalog – ShopEase{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+        <div>
+            <h2 class="fw-bold mb-1">
+                {% if selected_category %}
+                    {{ selected_category.name }}
+                {% elif deals_only %}
+                    Special Offers
+                {% else %}
+                    All Products
+                {% endif %}
+            </h2>
+            <p class="text-muted mb-0">
+                Showing {{ page_obj.paginator.count }} product{{ page_obj.paginator.count|pluralize }}
+                {% if query %}matching "<strong>{{ query }}</strong>"{% endif %}
+            </p>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Filters Sidebar -->
+        <div class="col-lg-3">
+            <div class="se-card p-4 bg-white sticky-top" style="top: 84px;">
+                <h5 class="fw-bold mb-3"><i class="fa-solid fa-sliders text-primary-se me-2"></i>Filter &amp; Sort</h5>
+                <form method="get" action="{% url 'products:catalog' %}">
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Search</label>
+                        <input type="text" name="q" value="{{ query }}" class="form-control form-control-sm" placeholder="Keyword or SKU">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Category</label>
+                        <select name="category" class="form-select form-select-sm">
+                            <option value="">All Categories</option>
+                            {% for cat in categories %}
+                            <option value="{{ cat.slug }}" {% if category_slug == cat.slug %}selected{% endif %}>
+                                {{ cat.name }} ({{ cat.product_count }})
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Price Range ({{ CURRENCY_SYMBOL }})</label>
+                        <div class="row g-2">
+                            <div class="col-6">
+                                <input type="number" step="0.01" min="0" name="min_price" value="{{ min_price }}" class="form-control form-control-sm" placeholder="Min">
+                            </div>
+                            <div class="col-6">
+                                <input type="number" step="0.01" min="0" name="max_price" value="{{ max_price }}" class="form-control form-control-sm" placeholder="Max">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Sort By</label>
+                        <select name="sort" class="form-select form-select-sm">
+                            <option value="newest" {% if sort_by == 'newest' %}selected{% endif %}>Newest Arrivals</option>
+                            <option value="popular" {% if sort_by == 'popular' %}selected{% endif %}>Most Popular</option>
+                            <option value="price_asc" {% if sort_by == 'price_asc' %}selected{% endif %}>Price: Low to High</option>
+                            <option value="price_desc" {% if sort_by == 'price_desc' %}selected{% endif %}>Price: High to Low</option>
+                            <option value="rating" {% if sort_by == 'rating' %}selected{% endif %}>Highest Rated</option>
+                        </select>
+                    </div>
+
+                    <div class="form-check mb-2">
+                        <input class="form-check-input" type="checkbox" name="deals" value="1" id="filterDeals" {% if deals_only %}checked{% endif %}>
+                        <label class="form-check-label small" for="filterDeals">Special Offers Only</label>
+                    </div>
+                    <div class="form-check mb-3">
+                        <input class="form-check-input" type="checkbox" name="in_stock" value="1" id="filterStock" {% if in_stock_only %}checked{% endif %}>
+                        <label class="form-check-label small" for="filterStock">In Stock Only</label>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary btn-sm">Apply Filters</button>
+                        <a href="{% url 'products:catalog' %}" class="btn btn-outline-secondary btn-sm">Reset Filters</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Product Grid -->
+        <div class="col-lg-9">
+            <div class="row g-4">
+                {% for product in page_obj %}
+                <div class="col-sm-6 col-md-4">
+                    {% include 'partials/_product_card.html' %}
+                </div>
+                {% empty %}
+                <div class="col-12">
+                    <div class="se-card p-5 text-center bg-white">
+                        <i class="fa-solid fa-box-open display-4 text-muted mb-3"></i>
+                        <h4 class="fw-bold">No products matched your filters</h4>
+                        <p class="text-muted">Try adjusting your search keywords, category, or price range.</p>
+                        <a href="{% url 'products:catalog' %}" class="btn btn-primary">View All Products</a>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            {% if page_obj.has_other_pages %}
+            <nav class="mt-5" aria-label="Catalog pagination">
+                <ul class="pagination justify-content-center">
+                    {% if page_obj.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.previous_page_number }}&q={{ query|urlencode }}&category={{ category_slug|urlencode }}&min_price={{ min_price|urlencode }}&max_price={{ max_price|urlencode }}&sort={{ sort_by|urlencode }}{% if deals_only %}&deals=1{% endif %}{% if in_stock_only %}&in_stock=1{% endif %}">Previous</a>
+                    </li>
+                    {% endif %}
+                    {% for num in page_obj.paginator.page_range %}
+                    <li class="page-item {% if page_obj.number == num %}active{% endif %}">
+                        <a class="page-link" href="?page={{ num }}&q={{ query|urlencode }}&category={{ category_slug|urlencode }}&min_price={{ min_price|urlencode }}&max_price={{ max_price|urlencode }}&sort={{ sort_by|urlencode }}{% if deals_only %}&deals=1{% endif %}{% if in_stock_only %}&in_stock=1{% endif %}">{{ num }}</a>
+                    </li>
+                    {% endfor %}
+                    {% if page_obj.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.next_page_number }}&q={{ query|urlencode }}&category={{ category_slug|urlencode }}&min_price={{ min_price|urlencode }}&max_price={{ max_price|urlencode }}&sort={{ sort_by|urlencode }}{% if deals_only %}&deals=1{% endif %}{% if in_stock_only %}&in_stock=1{% endif %}">Next</a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </nav>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

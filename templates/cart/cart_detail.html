@@ -1,0 +1,134 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Shopping Cart – ShopEase{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">Shopping Cart</h2>
+            <p class="text-muted mb-0">Review your items before proceeding to checkout</p>
+        </div>
+        {% if cart_items %}
+        <form action="{% url 'cart:clear' %}" method="post" onsubmit="return confirm('Clear all items from your cart?');">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-outline-danger btn-sm">
+                <i class="fa-solid fa-trash me-1"></i>Clear Cart
+            </button>
+        </form>
+        {% endif %}
+    </div>
+
+    {% if cart_items %}
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="se-card p-3 p-md-4 bg-white">
+                {% for item in cart_items %}
+                <div class="row align-items-center g-3 {% if not forloop.last %}pb-3 mb-3 border-bottom{% endif %}">
+                    <div class="col-3 col-sm-2">
+                        <a href="{{ item.product.get_absolute_url }}" class="d-block rounded-3 overflow-hidden bg-soft-blue" style="aspect-ratio:1/1;">
+                            <img
+                                src="{{ item.product.image_url }}"
+                                alt="{{ item.product.name }}"
+                                class="w-100 h-100"
+                                style="object-fit: contain; object-position: center;"
+                                onerror="this.onerror=null;this.src='{% static 'images/placeholder-product.svg' %}';"
+                            >
+                        </a>
+                    </div>
+                    <div class="col-9 col-sm-4">
+                        <span class="small text-primary-se fw-semibold">{{ item.product.category.name }}</span>
+                        <h6 class="fw-bold mb-1">
+                            <a href="{{ item.product.get_absolute_url }}" class="text-dark text-decoration-none">{{ item.product.name }}</a>
+                        </h6>
+                        <div class="small text-muted">Unit Price: {{ CURRENCY_SYMBOL }}{{ item.unit_price }}</div>
+                    </div>
+                    <div class="col-6 col-sm-3">
+                        <div class="d-flex align-items-center gap-1">
+                            <form action="{% url 'cart:update' item.id %}" method="post">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="decrease">
+                                <button type="submit" class="btn btn-outline-secondary btn-sm px-2" aria-label="Decrease quantity">
+                                    <i class="fa-solid fa-minus"></i>
+                                </button>
+                            </form>
+                            <span class="px-3 py-1 border rounded-2 fw-semibold small bg-light">{{ item.quantity }}</span>
+                            <form action="{% url 'cart:update' item.id %}" method="post">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="increase">
+                                <button type="submit" class="btn btn-outline-secondary btn-sm px-2" aria-label="Increase quantity" {% if item.quantity >= item.product.stock %}disabled{% endif %}>
+                                    <i class="fa-solid fa-plus"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                    <div class="col-4 col-sm-2 text-sm-end">
+                        <div class="fw-bold">{{ CURRENCY_SYMBOL }}{{ item.line_total }}</div>
+                    </div>
+                    <div class="col-2 col-sm-1 text-end">
+                        <form action="{% url 'cart:remove' item.id %}" method="post">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-sm text-danger" title="Remove item" aria-label="Remove item">
+                                <i class="fa-solid fa-xmark fs-5"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="se-card p-4 bg-white sticky-top" style="top: 84px;">
+                <h5 class="fw-bold mb-3">Order Summary</h5>
+
+                {% if cart.amount_for_free_shipping > 0 %}
+                <div class="alert alert-info small py-2 mb-3">
+                    <i class="fa-solid fa-truck-fast me-1"></i>
+                    Add <strong>{{ CURRENCY_SYMBOL }}{{ cart.amount_for_free_shipping }}</strong> more for <strong>FREE shipping</strong>!
+                </div>
+                {% else %}
+                <div class="alert alert-success small py-2 mb-3">
+                    <i class="fa-solid fa-circle-check me-1"></i>
+                    You unlocked <strong>FREE shipping</strong>!
+                </div>
+                {% endif %}
+
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted">Items ({{ cart.total_items }})</span>
+                    <span class="fw-semibold">{{ CURRENCY_SYMBOL }}{{ cart.subtotal }}</span>
+                </div>
+                <div class="d-flex justify-content-between mb-3">
+                    <span class="text-muted">Shipping</span>
+                    {% if cart.shipping_charge == 0 %}
+                    <span class="text-success fw-semibold">FREE</span>
+                    {% else %}
+                    <span class="fw-semibold">{{ CURRENCY_SYMBOL }}{{ cart.shipping_charge }}</span>
+                    {% endif %}
+                </div>
+                <hr>
+                <div class="d-flex justify-content-between fs-5 fw-bold mb-4">
+                    <span>Total</span>
+                    <span class="text-primary-se">{{ CURRENCY_SYMBOL }}{{ cart.total_price }}</span>
+                </div>
+
+                <a href="{% url 'orders:checkout' %}" class="btn btn-primary w-100 py-2 mb-2">
+                    <i class="fa-solid fa-lock me-2"></i>Proceed to Checkout
+                </a>
+                <a href="{% url 'products:catalog' %}" class="btn btn-outline-primary w-100 py-2">
+                    Continue Shopping
+                </a>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="se-card p-5 text-center bg-white">
+        <i class="fa-solid fa-cart-shopping display-3 text-muted mb-3"></i>
+        <h3 class="fw-bold">Your cart is empty</h3>
+        <p class="text-muted mb-4">Looks like you haven't added any items to your cart yet.</p>
+        <a href="{% url 'products:catalog' %}" class="btn btn-primary btn-lg px-4">Start Shopping</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

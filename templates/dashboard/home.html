@@ -1,0 +1,218 @@
+{% extends 'dashboard/_base_dashboard.html' %}
+
+{% block title %}Admin Dashboard – ShopEase{% endblock %}
+
+{% block dashboard_content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div>
+        <h2 class="fw-bold mb-1">Store Analytics &amp; Overview</h2>
+        <p class="text-muted mb-0">Live metrics calculated directly from your ShopEase database.</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{% url 'dashboard:product_create' %}" class="btn btn-primary">
+            <i class="fa-solid fa-plus me-2"></i>Add Product
+        </a>
+        <a href="{% url 'dashboard:orders' %}" class="btn btn-outline-primary">Manage Orders</a>
+    </div>
+</div>
+
+<!-- KPI Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="se-stat-card">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="small text-muted fw-medium">Total Sales</div>
+                    <div class="fs-3 fw-bold mt-1">{{ CURRENCY_SYMBOL }}{{ total_sales }}</div>
+                </div>
+                <span class="se-stat-icon bg-primary-subtle text-primary-se"><i class="fa-solid fa-dollar-sign"></i></span>
+            </div>
+            <div class="small text-muted mt-2">Excludes cancelled orders</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="se-stat-card">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="small text-muted fw-medium">Total Orders</div>
+                    <div class="fs-3 fw-bold mt-1">{{ total_orders }}</div>
+                </div>
+                <span class="se-stat-icon bg-info-subtle text-info"><i class="fa-solid fa-bag-shopping"></i></span>
+            </div>
+            <div class="small text-warning fw-semibold mt-2">{{ pending_orders }} pending review</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="se-stat-card">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="small text-muted fw-medium">Total Customers</div>
+                    <div class="fs-3 fw-bold mt-1">{{ total_customers }}</div>
+                </div>
+                <span class="se-stat-icon bg-success-subtle text-success"><i class="fa-solid fa-users"></i></span>
+            </div>
+            <div class="small text-muted mt-2">Registered shopper accounts</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="se-stat-card">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="small text-muted fw-medium">Total Products</div>
+                    <div class="fs-3 fw-bold mt-1">{{ total_products }}</div>
+                </div>
+                <span class="se-stat-icon bg-warning-subtle text-warning"><i class="fa-solid fa-boxes-stacked"></i></span>
+            </div>
+            <div class="small text-danger fw-semibold mt-2">{{ low_stock_products|length }} low stock alert{{ low_stock_products|length|pluralize }}</div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Row -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-8">
+        <div class="se-card p-4 bg-white h-100">
+            <h5 class="fw-bold mb-3">7-Day Revenue &amp; Order Volume</h5>
+            <div style="height: 290px;">
+                <canvas id="revenueChart"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="se-card p-4 bg-white h-100">
+            <h5 class="fw-bold mb-3">Orders by Status</h5>
+            <div style="height: 290px;">
+                <canvas id="statusChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="se-card p-4 bg-white h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="fw-bold mb-0">Recent Orders</h5>
+                <a href="{% url 'dashboard:orders' %}" class="small fw-semibold text-decoration-none">View All &rarr;</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0 small">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Order #</th>
+                            <th>Customer</th>
+                            <th>Total</th>
+                            <th>Status</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for order in recent_orders %}
+                        <tr>
+                            <td class="fw-bold">{{ order.order_number }}</td>
+                            <td>{{ order.full_name }}</td>
+                            <td class="fw-semibold">{{ CURRENCY_SYMBOL }}{{ order.total_amount }}</td>
+                            <td><span class="badge bg-{{ order.status_badge_class }}">{{ order.get_status_display }}</span></td>
+                            <td class="text-end"><a href="{% url 'dashboard:order_detail' order.pk %}" class="btn btn-sm btn-outline-primary">Manage</a></td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="5" class="text-center text-muted py-4">No orders yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="se-card p-4 bg-white h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="fw-bold mb-0">Low Stock Alerts (&le; 5)</h5>
+                <a href="{% url 'dashboard:inventory' %}" class="small fw-semibold text-decoration-none">Update Stock &rarr;</a>
+            </div>
+            <ul class="list-group list-group-flush mb-4">
+                {% for prod in low_stock_products %}
+                <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="fw-semibold small">{{ prod.name }}</div>
+                        <div class="text-muted" style="font-size:0.75rem;">SKU: {{ prod.sku }}</div>
+                    </div>
+                    <span class="badge {% if prod.stock == 0 %}bg-danger{% else %}bg-warning text-dark{% endif %}">
+                        {{ prod.stock }} left
+                    </span>
+                </li>
+                {% empty %}
+                <li class="list-group-item px-0 text-success small"><i class="fa-solid fa-circle-check me-1"></i>All active products have healthy stock levels.</li>
+                {% endfor %}
+            </ul>
+
+            <h6 class="fw-bold mb-2">Top Selling Products</h6>
+            <ul class="list-group list-group-flush">
+                {% for prod in top_products %}
+                <li class="list-group-item px-0 d-flex justify-content-between align-items-center small">
+                    <span class="text-truncate me-2">{{ prod.name }}</span>
+                    <span class="badge bg-soft-blue text-primary-se">{{ prod.sales_count }} sold</span>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+</div>
+
+{{ chart_data|json_script:"dashboard-chart-data" }}
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const dataEl = document.getElementById('dashboard-chart-data');
+    if (!dataEl) return;
+    const chartData = JSON.parse(dataEl.textContent);
+
+    const revCtx = document.getElementById('revenueChart');
+    if (revCtx) {
+        new Chart(revCtx, {
+            type: 'line',
+            data: {
+                labels: chartData.revenue_labels,
+                datasets: [{
+                    label: 'Revenue ({{ CURRENCY_SYMBOL }})',
+                    data: chartData.revenue_values,
+                    borderColor: '#2563eb',
+                    backgroundColor: 'rgba(37, 99, 235, 0.12)',
+                    fill: true,
+                    tension: 0.35,
+                    borderWidth: 3
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: true } },
+                scales: { y: { beginAtZero: true } }
+            }
+        });
+    }
+
+    const statusCtx = document.getElementById('statusChart');
+    if (statusCtx) {
+        new Chart(statusCtx, {
+            type: 'doughnut',
+            data: {
+                labels: chartData.status_labels,
+                datasets: [{
+                    data: chartData.status_values,
+                    backgroundColor: ['#f59e0b', '#06b6d4', '#2563eb', '#16a34a', '#dc2626']
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { position: 'bottom' } }
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

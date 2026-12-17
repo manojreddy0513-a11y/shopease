@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+
+{% block title %}Sign In – ShopEase{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-4">
+            <div class="se-card p-4 p-md-5 bg-white">
+                <div class="text-center mb-4">
+                    <span class="se-brand-icon mx-auto mb-3"><i class="fa-solid fa-right-to-bracket"></i></span>
+                    <h2 class="fw-bold mb-1">Welcome back</h2>
+                    <p class="text-muted small">Sign in to manage orders, wishlist, and profile.</p>
+                </div>
+
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+
+                    {% if form.non_field_errors %}
+                    <div class="alert alert-danger small py-2">{{ form.non_field_errors.0 }}</div>
+                    {% endif %}
+
+                    <div class="mb-3">
+                        <label class="form-label fw-medium">Username</label>
+                        {{ form.username }}
+                        {% if form.username.errors %}<div class="text-danger small mt-1">{{ form.username.errors.0 }}</div>{% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <label class="form-label fw-medium mb-0">Password</label>
+                            <a href="{% url 'accounts:password_reset' %}" class="small text-primary-se text-decoration-none">Forgot password?</a>
+                        </div>
+                        {{ form.password }}
+                        {% if form.password.errors %}<div class="text-danger small mt-1">{{ form.password.errors.0 }}</div>{% endif %}
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100 py-2 mt-2">
+                        <i class="fa-solid fa-lock-open me-2"></i>Sign In
+                    </button>
+                </form>
+
+                <hr class="my-4">
+                <p class="text-center small text-muted mb-0">
+                    New to ShopEase?
+                    <a href="{% url 'accounts:register' %}" class="fw-semibold text-primary-se text-decoration-none">Create an account</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

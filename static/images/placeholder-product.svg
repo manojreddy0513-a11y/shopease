@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#eff6ff"/>
+      <stop offset="100%" stop-color="#dbeafe"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#bg)"/>
+  <rect x="260" y="170" width="280" height="210" rx="24" fill="#ffffff" stroke="#bfdbfe" stroke-width="4"/>
+  <path d="M340 295 L385 245 L425 285 L455 258 L495 295 Z" fill="#93c5fd"/>
+  <circle cx="365" cy="228" r="18" fill="#2563eb"/>
+  <text x="400" y="435" font-family="Arial, sans-serif" font-size="24" font-weight="bold" fill="#1e3a8a" text-anchor="middle">ShopEase Product</text>
+</svg>

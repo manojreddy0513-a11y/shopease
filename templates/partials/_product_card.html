@@ -1,0 +1,84 @@
+{% load static %}
+<div class="se-card h-100 d-flex flex-column se-fade-in">
+    <div class="se-product-img-wrap">
+        <div class="se-product-badges">
+            {% if product.has_discount %}
+            <span class="badge bg-danger rounded-pill px-2 py-1 shadow-sm">-{{ product.discount_percentage }}% OFF</span>
+            {% endif %}
+            {% if not product.in_stock %}
+            <span class="badge bg-secondary rounded-pill px-2 py-1 shadow-sm">Out of Stock</span>
+            {% elif product.is_low_stock %}
+            <span class="badge bg-warning text-dark rounded-pill px-2 py-1 shadow-sm">Only {{ product.stock }} left</span>
+            {% elif product.is_trending %}
+            <span class="badge bg-primary rounded-pill px-2 py-1 shadow-sm">Trending</span>
+            {% endif %}
+        </div>
+
+        <button
+            type="button"
+            class="se-wishlist-float {% if product.id in wishlist_ids %}active{% endif %}"
+            data-wishlist-toggle
+            data-wishlist-url="{% url 'products:wishlist_toggle' product.id %}"
+            title="Toggle Wishlist"
+            aria-label="Toggle Wishlist"
+        >
+            <i class="{% if product.id in wishlist_ids %}fa-solid{% else %}fa-regular{% endif %} fa-heart"></i>
+        </button>
+
+        <a href="{{ product.get_absolute_url }}" class="d-block w-100 h-100">
+            <img
+                src="{{ product.image_url }}"
+                alt="{{ product.name }}"
+                loading="lazy"
+                onerror="this.onerror=null;this.src='{% static 'images/placeholder-product.svg' %}';"
+            >
+        </a>
+    </div>
+
+    <div class="p-3 d-flex flex-column flex-grow-1">
+        <div class="d-flex justify-content-between align-items-center mb-1 gap-2">
+            <a href="{% url 'products:catalog' %}?category={{ product.category.slug }}" class="small text-primary-se fw-semibold text-decoration-none text-truncate">
+                {{ product.category.name }}
+            </a>
+            <span class="small text-warning fw-semibold flex-shrink-0">
+                <i class="fa-solid fa-star"></i>
+                {% if product.avg_rating %}
+                    {{ product.avg_rating|floatformat:1 }}
+                {% else %}
+                    {{ product.average_rating }}
+                {% endif %}
+            </span>
+        </div>
+
+        <h6 class="fw-bold mb-1">
+            <a href="{{ product.get_absolute_url }}" class="text-dark text-decoration-none">
+                {{ product.name }}
+            </a>
+        </h6>
+
+        <p class="small text-muted mb-3 flex-grow-1">
+            {{ product.short_description|default:product.description|truncatewords:12 }}
+        </p>
+
+        <div class="d-flex justify-content-between align-items-center pt-2 border-top gap-2">
+            <div>
+                <span class="fw-bold fs-5 text-dark">{{ CURRENCY_SYMBOL }}{{ product.effective_price }}</span>
+                {% if product.has_discount %}
+                <span class="small text-muted text-decoration-line-through ms-1">{{ CURRENCY_SYMBOL }}{{ product.price }}</span>
+                {% endif %}
+            </div>
+
+            {% if product.in_stock %}
+            <form action="{% url 'cart:add' product.id %}" method="post" class="d-inline" data-ajax-cart-add>
+                {% csrf_token %}
+                <input type="hidden" name="quantity" value="1">
+                <button type="submit" class="btn btn-primary btn-sm px-3" title="Add to Cart">
+                    <i class="fa-solid fa-cart-plus me-1"></i>Add
+                </button>
+            </form>
+            {% else %}
+            <button type="button" class="btn btn-outline-secondary btn-sm px-3" disabled>Sold Out</button>
+            {% endif %}
+        </div>
+    </div>
+</div>

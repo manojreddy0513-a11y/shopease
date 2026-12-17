@@ -1,0 +1,274 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}ShopEase – Modern Online Shopping{% endblock %}
+
+{% block content %}
+<!-- Hero Banner -->
+<section class="se-hero py-5">
+    <div class="container py-3 py-lg-4">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-7">
+                <span class="se-hero-pill mb-3">
+                    <i class="fa-solid fa-bolt"></i>
+                    Free Shipping on Orders Over {{ CURRENCY_SYMBOL }}{{ FREE_SHIPPING_THRESHOLD }}
+                </span>
+                <h1 class="display-5 fw-bold mb-3">
+                    Discover Everyday Essentials Built for <span class="text-primary-se">Smart Living</span>
+                </h1>
+                <p class="lead text-secondary mb-4">
+                    Explore curated electronics, modern fashion, fitness gear, and home upgrades—backed by fast checkout and real-time order tracking.
+                </p>
+                <div class="d-flex flex-wrap gap-3">
+                    <a href="{% url 'products:catalog' %}" class="btn btn-primary btn-lg px-4">
+                        <i class="fa-solid fa-bag-shopping me-2"></i>Shop Now
+                    </a>
+                    <a href="{% url 'products:catalog' %}?deals=1" class="btn btn-outline-primary btn-lg px-4">
+                        <i class="fa-solid fa-tags me-2"></i>View Special Offers
+                    </a>
+                </div>
+                <div class="row g-3 mt-4 pt-2">
+                    <div class="col-4">
+                        <div class="fw-bold fs-5 text-dark">100%</div>
+                        <div class="small text-muted">Secure Payments</div>
+                    </div>
+                    <div class="col-4">
+                        <div class="fw-bold fs-5 text-dark">24/7</div>
+                        <div class="small text-muted">Order Tracking</div>
+                    </div>
+                    <div class="col-4">
+                        <div class="fw-bold fs-5 text-dark">COD &amp; Online</div>
+                        <div class="small text-muted">Flexible Checkout</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-5">
+                <div class="se-card p-4 bg-white">
+                    <div class="row g-3">
+                        {% for item in special_offers|slice:":2" %}
+                        <div class="col-6">
+                            <a href="{{ item.get_absolute_url }}" class="text-decoration-none text-dark d-block">
+                                <div class="rounded-3 overflow-hidden bg-soft-blue mb-2" style="aspect-ratio:4/3;">
+                                    <img
+                                        src="{{ item.image_url }}"
+                                        alt="{{ item.name }}"
+                                        class="w-100 h-100"
+                                        style="object-fit: contain; object-position: center;"
+                                        onerror="this.onerror=null;this.src='{% static 'images/placeholder-product.svg' %}';"
+                                    >
+                                </div>
+                                <div class="small fw-bold text-truncate">{{ item.name }}</div>
+                                <div class="small text-primary-se fw-bold">{{ CURRENCY_SYMBOL }}{{ item.effective_price }}</div>
+                            </a>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    <div class="mt-3 pt-3 border-top d-flex justify-content-between align-items-center">
+                        <span class="small fw-semibold text-muted"><i class="fa-solid fa-fire text-danger me-1"></i>Hot Deals Live Now</span>
+                        <a href="{% url 'products:catalog' %}?deals=1" class="small fw-bold text-primary-se text-decoration-none">Browse All &rarr;</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Product Categories -->
+<section class="py-5">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-end mb-4">
+            <div>
+                <h2 class="fw-bold mb-1">Shop by Category</h2>
+                <p class="text-muted mb-0">Browse our most popular departments</p>
+            </div>
+            <a href="{% url 'products:catalog' %}" class="btn btn-outline-primary btn-sm">All Categories</a>
+        </div>
+        <div class="row g-3">
+            {% for cat in categories %}
+            <div class="col-6 col-md-4 col-lg-2">
+                <a href="{% url 'products:catalog' %}?category={{ cat.slug }}" class="se-category-card">
+                    <div class="se-category-icon">
+                        {% if cat.image %}
+                        <img src="{{ cat.image.url }}" alt="{{ cat.name }}" loading="lazy">
+                        {% else %}
+                        <i class="{{ cat.icon }}"></i>
+                        {% endif %}
+                    </div>
+                    <div class="fw-bold small mb-1">{{ cat.name }}</div>
+                    <div class="text-muted" style="font-size:0.75rem;">{{ cat.product_count }} item{{ cat.product_count|pluralize }}</div>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Featured Products -->
+{% if featured_products %}
+<section class="py-5 bg-soft-blue">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-end mb-4">
+            <div>
+                <h2 class="fw-bold mb-1">Featured Products</h2>
+                <p class="text-muted mb-0">Handpicked favorites chosen by our team</p>
+            </div>
+            <a href="{% url 'products:catalog' %}" class="fw-semibold text-primary-se text-decoration-none">View Catalog &rarr;</a>
+        </div>
+        <div class="row g-4">
+            {% for product in featured_products %}
+            <div class="col-sm-6 col-lg-3">
+                {% include 'partials/_product_card.html' %}
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Special Offers -->
+{% if special_offers %}
+<section class="py-5">
+    <div class="container">
+        <div class="rounded-4 p-4 p-md-5 mb-4 text-white d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3" style="background: linear-gradient(135deg, #1d4ed8, #3b82f6);">
+            <div>
+                <span class="badge bg-white text-primary fw-bold mb-2">LIMITED TIME DEALS</span>
+                <h2 class="fw-bold mb-1">Special Offers &amp; Price Drops</h2>
+                <p class="mb-0 opacity-75">Save big on top-rated gadgets, style, and everyday essentials.</p>
+            </div>
+            <a href="{% url 'products:catalog' %}?deals=1" class="btn btn-light text-primary fw-bold px-4 py-2">
+                Shop All Deals
+            </a>
+        </div>
+        <div class="row g-4">
+            {% for product in special_offers %}
+            <div class="col-sm-6 col-lg-3">
+                {% include 'partials/_product_card.html' %}
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Trending Products -->
+{% if trending_products %}
+<section class="py-5 bg-soft-blue">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-end mb-4">
+            <div>
+                <h2 class="fw-bold mb-1">Trending Now</h2>
+                <p class="text-muted mb-0">What shoppers are loving this week</p>
+            </div>
+            <a href="{% url 'products:catalog' %}?sort=newest" class="fw-semibold text-primary-se text-decoration-none">See New Arrivals &rarr;</a>
+        </div>
+        <div class="row g-4">
+            {% for product in trending_products %}
+            <div class="col-sm-6 col-lg-3">
+                {% include 'partials/_product_card.html' %}
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Best-Selling Products -->
+{% if best_selling_products %}
+<section class="py-5">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-end mb-4">
+            <div>
+                <h2 class="fw-bold mb-1">Best-Selling Products</h2>
+                <p class="text-muted mb-0">Top customer picks proven by orders</p>
+            </div>
+            <a href="{% url 'products:catalog' %}?sort=popular" class="fw-semibold text-primary-se text-decoration-none">All Best Sellers &rarr;</a>
+        </div>
+        <div class="row g-4">
+            {% for product in best_selling_products %}
+            <div class="col-sm-6 col-lg-3">
+                {% include 'partials/_product_card.html' %}
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Combined catalog -->
+<section class="py-5" id="all-products">
+    <div class="container">
+        <div class="mb-4">
+            <h2 class="fw-bold mb-1">All Products</h2>
+            <p class="text-muted mb-0">Browse the complete ShopEase catalog from this page.</p>
+        </div>
+        <div class="row g-4">
+            <div class="col-lg-3">
+                <div class="se-card p-4 bg-white sticky-top" style="top:84px;">
+                    <h5 class="fw-bold mb-3"><i class="fa-solid fa-sliders text-primary-se me-2"></i>Filter &amp; Sort</h5>
+                    <form method="get" action="/#all-products">
+                        <input type="hidden" name="view" value="catalog">
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Search</label>
+                            <input type="text" name="q" value="{{ query }}" class="form-control form-control-sm" placeholder="Keyword or SKU">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Category</label>
+                            <select name="category" class="form-select form-select-sm">
+                                <option value="">All Categories</option>
+                                {% for cat in categories %}
+                                <option value="{{ cat.slug }}" {% if category_slug == cat.slug %}selected{% endif %}>{{ cat.name }} ({{ cat.product_count }})</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Price Range ({{ CURRENCY_SYMBOL }})</label>
+                            <div class="row g-2">
+                                <div class="col-6"><input type="number" step="0.01" min="0" name="min_price" value="{{ min_price }}" class="form-control form-control-sm" placeholder="Min"></div>
+                                <div class="col-6"><input type="number" step="0.01" min="0" name="max_price" value="{{ max_price }}" class="form-control form-control-sm" placeholder="Max"></div>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Sort By</label>
+                            <select name="sort" class="form-select form-select-sm">
+                                <option value="newest" {% if sort_by == 'newest' %}selected{% endif %}>Newest Arrivals</option>
+                                <option value="popular" {% if sort_by == 'popular' %}selected{% endif %}>Most Popular</option>
+                                <option value="price_asc" {% if sort_by == 'price_asc' %}selected{% endif %}>Price: Low to High</option>
+                                <option value="price_desc" {% if sort_by == 'price_desc' %}selected{% endif %}>Price: High to Low</option>
+                                <option value="rating" {% if sort_by == 'rating' %}selected{% endif %}>Highest Rated</option>
+                            </select>
+                        </div>
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" type="checkbox" name="deals" value="1" id="homeFilterDeals" {% if deals_only %}checked{% endif %}>
+                            <label class="form-check-label small" for="homeFilterDeals">Special Offers Only</label>
+                        </div>
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" type="checkbox" name="in_stock" value="1" id="homeFilterStock" {% if in_stock_only %}checked{% endif %}>
+                            <label class="form-check-label small" for="homeFilterStock">In Stock Only</label>
+                        </div>
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary btn-sm">Apply Filters</button>
+                            <a href="/#all-products" class="btn btn-outline-secondary btn-sm">Reset Filters</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            <div class="col-lg-9">
+                <div class="row g-4">
+                    {% for product in catalog_products %}
+                    <div class="col-sm-6 col-md-4">
+                        {% include 'partials/_product_card.html' %}
+                    </div>
+                    {% empty %}
+                    <div class="col-12">
+                        <div class="se-card p-5 text-center bg-white">
+                            <h4 class="fw-bold">No products matched your filters</h4>
+                            <a href="/#all-products" class="btn btn-primary">View All Products</a>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

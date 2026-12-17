@@ -1,0 +1,134 @@
+{% extends 'base.html' %}
+
+{% block title %}Order {{ order.order_number }} – ShopEase{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+        <div>
+            <a href="{% url 'orders:history' %}" class="small text-decoration-none">&larr; Back to My Orders</a>
+            <h2 class="fw-bold mt-1 mb-0">Order {{ order.order_number }}</h2>
+            <p class="text-muted small mb-0">Placed on {{ order.created_at|date:"F d, Y \a\t H:i" }}</p>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+            <span class="badge bg-{{ order.status_badge_class }} fs-6 px-3 py-2">{{ order.get_status_display }}</span>
+            {% if order.can_cancel %}
+            <form action="{% url 'orders:cancel' order.order_number %}" method="post" onsubmit="return confirm('Are you sure you want to cancel this order?');">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-outline-danger btn-sm">
+                    <i class="fa-solid fa-ban me-1"></i>Cancel Order
+                </button>
+            </form>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Visual Status Tracker -->
+    <div class="se-card p-4 bg-white mb-4">
+        <h6 class="fw-bold mb-3">Order Progress</h6>
+        {% if order.status == 'CANCELLED' %}
+        <div class="alert alert-danger mb-0">
+            <i class="fa-solid fa-circle-xmark me-2"></i>This order was cancelled. Any reserved inventory has been restored.
+        </div>
+        {% else %}
+        <div class="se-order-steps">
+            <div class="se-order-step {% if order.status_step_index >= 1 %}completed{% endif %}">
+                <div class="se-order-step-dot"><i class="fa-solid fa-receipt"></i></div>
+                <div class="small fw-semibold">Pending</div>
+            </div>
+            <div class="se-order-step {% if order.status_step_index >= 2 %}completed{% endif %}">
+                <div class="se-order-step-dot"><i class="fa-solid fa-check"></i></div>
+                <div class="small fw-semibold">Confirmed</div>
+            </div>
+            <div class="se-order-step {% if order.status_step_index >= 3 %}completed{% endif %}">
+                <div class="se-order-step-dot"><i class="fa-solid fa-truck"></i></div>
+                <div class="small fw-semibold">Shipped</div>
+            </div>
+            <div class="se-order-step {% if order.status_step_index >= 4 %}completed{% endif %}">
+                <div class="se-order-step-dot"><i class="fa-solid fa-box-open"></i></div>
+                <div class="small fw-semibold">Delivered</div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="se-card p-4 bg-white">
+                <h5 class="fw-bold mb-3">Items Ordered</h5>
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Product</th>
+                                <th class="text-center">Qty</th>
+                                <th class="text-end">Price</th>
+                                <th class="text-end">Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in order.items.all %}
+                            <tr>
+                                <td>
+                                    {% if item.product %}
+                                    <a href="{{ item.product.get_absolute_url }}" class="fw-semibold text-dark text-decoration-none">{{ item.product_name }}</a>
+                                    {% else %}
+                                    <span class="fw-semibold">{{ item.product_name }}</span>
+                                    {% endif %}
+                                    {% if item.product_sku %}<div class="small text-muted">SKU: {{ item.product_sku }}</div>{% endif %}
+                                </td>
+                                <td class="text-center">{{ item.quantity }}</td>
+                                <td class="text-end">{{ CURRENCY_SYMBOL }}{{ item.unit_price }}</td>
+                                <td class="text-end fw-semibold">{{ CURRENCY_SYMBOL }}{{ item.line_total }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="se-card p-4 bg-white mb-4">
+                <h5 class="fw-bold mb-3">Delivery &amp; Payment</h5>
+                <div class="small mb-3">
+                    <div class="text-muted">Shipping To:</div>
+                    <div class="fw-semibold">{{ order.full_name }}</div>
+                    <div>{{ order.street_address }}</div>
+                    <div>{{ order.city }}, {{ order.state }} {{ order.postal_code }}</div>
+                    <div>{{ order.country }}</div>
+                    <div class="mt-1"><i class="fa-solid fa-phone me-1 text-primary-se"></i>{{ order.phone }}</div>
+                </div>
+                <hr>
+                <div class="small mb-2 d-flex justify-content-between">
+                    <span class="text-muted">Payment Method</span>
+                    <span class="fw-semibold">{{ order.get_payment_method_display }}</span>
+                </div>
+                <div class="small mb-2 d-flex justify-content-between">
+                    <span class="text-muted">Payment Status</span>
+                    <span class="fw-semibold">{{ order.get_payment_status_display }}</span>
+                </div>
+                {% if order.transaction_ref %}
+                <div class="small mb-2 d-flex justify-content-between">
+                    <span class="text-muted">Transaction Ref</span>
+                    <code>{{ order.transaction_ref }}</code>
+                </div>
+                {% endif %}
+                <hr>
+                <div class="d-flex justify-content-between small mb-1">
+                    <span class="text-muted">Subtotal</span>
+                    <span>{{ CURRENCY_SYMBOL }}{{ order.subtotal }}</span>
+                </div>
+                <div class="d-flex justify-content-between small mb-2">
+                    <span class="text-muted">Shipping</span>
+                    <span>{% if order.shipping_charge == 0 %}FREE{% else %}{{ CURRENCY_SYMBOL }}{{ order.shipping_charge }}{% endif %}</span>
+                </div>
+                <div class="d-flex justify-content-between fs-5 fw-bold">
+                    <span>Total</span>
+                    <span class="text-primary-se">{{ CURRENCY_SYMBOL }}{{ order.total_amount }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
